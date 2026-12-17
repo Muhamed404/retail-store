@@ -1,0 +1,73 @@
+services:
+  ui:
+    image: ui:1.0
+    build:
+      context: ./src/ui
+      dockerfile: Dockerfile
+    
+    environment:
+      - RETAIL_UI_ENDPOINTS_CATALOG=http://catalog:8080
+      - RETAIL_UI_ENDPOINTS_CARTS=http://cart:8080
+      - RETAIL_UI_ENDPOINTS_ORDERS=http://orders:8080 
+      - RETAIL_UI_ENDPOINTS_CHECKOUT=http://checkout:8080 
+
+    ports:
+    - "8080:8080"
+
+    networks:
+      - retail-network
+    depends_on:
+      catalog:
+        condition: service_healthy
+      cart:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+      checkout:
+        condition: service_healthy
+  cart:
+    image: cart:1.0
+
+    build:
+      context: ./src/cart
+      dockerfile: Dockerfile
+    
+    networks:
+      - retail-network
+
+  catalog:
+    image: catalog:1.0
+    build:
+      context: ./src/catalog
+      dockerfile: Dockerfile
+
+    networks:
+      - retail-network
+
+  checkout:
+    image: checkout:1.0
+    build:
+      context: ./src/checkout
+      dockerfile: Dockerfile
+    
+    environment:
+    - RETAIL_CHECKOUT_ENDPOINTS_ORDERS=http://orders:8080
+
+    networks:
+      - retail-network
+    depends_on:
+      orders:
+        condition: service_healthy
+  orders:
+    image: orders:1.0
+    build:
+      context: ./src/orders
+      dockerfile: Dockerfile
+
+    networks:
+      - retail-network
+
+
+networks:
+  retail-network:
+    driver: bridge
