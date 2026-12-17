@@ -1,0 +1,13 @@
+out/
+bin/
+app
+catalog
+*.exe
+.git
+.gitignore
+.idea/
+.vscode/
+**/.DS_Store
+*.log
+.env
+README.md
